@@ -129,7 +129,7 @@ function poetiqRenderCart() {
   }
 
   if (subtotalEl) subtotalEl.textContent = poetiqFormatBaht(poetiqCartSubtotal(cart));
-  // Promo hint under the bag subtotal: shows the PTQ27 price so the code is hard to miss.
+  // Promo hint under the bag subtotal: shows the promo-code price so the code is hard to miss.
   document.querySelectorAll(".cart-drawer__footer").forEach((footer) => {
     let hint = footer.querySelector(".promo-hint");
     if (!POETIQ_PROMO.active || cart.length === 0) { if (hint) hint.remove(); return; }
@@ -140,7 +140,7 @@ function poetiqRenderCart() {
     }
     const sub = poetiqCartSubtotal(cart);
     const after = sub - Math.round(sub * POETIQ_PROMO.percent / 100);
-    hint.innerHTML = `ใส่โค้ด <strong>${POETIQ_PROMO.code}</strong> ตอนชำระเงิน ลด ${POETIQ_PROMO.percent}% เหลือ <strong>${poetiqFormatBaht(after)}</strong>`;
+    hint.innerHTML = `ใส่โค้ด <strong>${POETIQ_PROMO.code}</strong> ตอนชำระเงิน ลด ${POETIQ_PROMO.percent}% เหลือ <strong>${poetiqFormatBaht(after)}</strong> · ส่งฟรีทั่วไทย`;
   });
   if (checkoutLink) {
     if (cart.length === 0) checkoutLink.setAttribute("disabled", "true");
@@ -205,6 +205,7 @@ function poetiqRenderOrderSummary(cart) {
       row("Subtotal", poetiqFormatBaht(subtotal),
         ' style="margin-top:12px;border-top:1px solid rgba(48,45,43,0.15);padding-top:12px;"') +
       (discount ? row(`ส่วนลด ${code} (−${POETIQ_PROMO.percent}%)`, "−" + poetiqFormatBaht(discount), ' class="cart-subtotal-row promo-discount-row"') : "") +
+      row("ค่าจัดส่ง Delivery", "ฟรี · Free") +
       row("ยอดชำระ Total", poetiqFormatBaht(total), ' class="cart-subtotal-row order-total-row"');
   }
   if (hiddenField) {

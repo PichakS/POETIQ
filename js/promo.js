@@ -1,7 +1,8 @@
 /* Poetiq — promo code + Thailand delivery estimate.
    Loaded on every page before cart.js.
 
-   Promo: PTQ27 = 27% off every product (any capitalisation). Thailand delivery only.
+   Promo: PTQ10 = 10% off every product (any capitalisation) + free delivery.
+   Thailand delivery only. (PTQ27 was retired and no longer works.)
    To turn the code off, set POETIQ_PROMO.active = false.
 
    Delivery estimate = processing (1–3 days) + transit from Bangkok by region.
@@ -9,8 +10,8 @@
 
 const POETIQ_PROMO = {
   active: true,
-  code: "PTQ27",
-  percent: 27,
+  code: "PTQ10",
+  percent: 10,
 };
 
 const POETIQ_PROMO_KEY = "poetiq_promo_code";
@@ -105,9 +106,9 @@ function poetiqRenderPromoBanner() {
   const bar = document.createElement("div");
   bar.className = "promo-banner";
   bar.innerHTML =
-    `<span>ใส่โค้ด <strong class="promo-banner__code">${POETIQ_PROMO.code}</strong> ลด ${POETIQ_PROMO.percent}% ทุกชิ้น</span>` +
+    `<span>ใส่โค้ด <strong class="promo-banner__code">${POETIQ_PROMO.code}</strong> ลด ${POETIQ_PROMO.percent}% ทุกชิ้น + ส่งฟรีทั่วไทย</span>` +
     `<span class="promo-banner__sep">·</span>` +
-    `<span>Use code <strong>${POETIQ_PROMO.code}</strong> for ${POETIQ_PROMO.percent}% off everything</span>` +
+    `<span>Use code <strong>${POETIQ_PROMO.code}</strong> for ${POETIQ_PROMO.percent}% off + free delivery</span>` +
     `<span class="promo-banner__sep">·</span>` +
     `<span class="promo-banner__note">⏳ ระยะเวลาจำกัด · Limited time · เฉพาะจัดส่งในประเทศไทย</span>`;
   // Placed just under the header (not above it): the mobile menu is pinned
