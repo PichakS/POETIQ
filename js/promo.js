@@ -109,7 +109,7 @@ function poetiqRenderPromoBanner() {
     `<span class="promo-banner__sep">·</span>` +
     `<span>Use code <strong>${POETIQ_PROMO.code}</strong> for ${POETIQ_PROMO.percent}% off everything</span>` +
     `<span class="promo-banner__sep">·</span>` +
-    `<span class="promo-banner__note">เฉพาะจัดส่งในประเทศไทย · Thailand delivery only</span>`;
+    `<span class="promo-banner__note">⏳ ระยะเวลาจำกัด · Limited time · เฉพาะจัดส่งในประเทศไทย</span>`;
   // Placed just under the header (not above it): the mobile menu is pinned
   // right below a header that sits at the very top of the page.
   const header = document.querySelector(".site-header");
