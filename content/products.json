@@ -118,6 +118,27 @@
       "desc": "Top up your reed diffuser without buying a new bottle, in the size that fits your space.",
       "photo": "/assets/products/refill.jpg",
       "photoStyle": "lifestyle"
+    },
+    {
+      "id": "oliv-mist",
+      "name": "OLIV Fabric & Air Mist",
+      "size": "10 ml",
+      "price": 289,
+      "tone": "moss",
+      "desc": "A light, gentle mist for fabric and air — clothes, bedroom, desk or car. Pocket-sized, made with plant-based essential oils.",
+      "photos": [
+        "/assets/products/oliv-passion-fruit-margarita.jpg",
+        "/assets/products/oliv-rose.jpg",
+        "/assets/products/oliv-blackcurrant-mousse.jpg",
+        "/assets/products/oliv-oliv-martini.jpg"
+      ],
+      "photoStyle": "lifestyle",
+      "scents": [
+        "Passion Fruit Margarita",
+        "Rosé",
+        "Blackcurrant Mousse",
+        "Oliv Martini"
+      ]
     }
   ],
   "scents": [
