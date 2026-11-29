@@ -887,7 +887,7 @@ textarea.poetiq-editor-input { min-height: 120px; }
 }
 .poetiq-login-link:hover { color: rgba(251,250,245,0.7); }
 
-/* ---- Promo code PTQ27 + delivery estimate (js/promo.js) ---- */
+/* ---- Promo code + delivery estimate (js/promo.js) ---- */
 .promo-banner {
   background: var(--moss-dark);
   color: #f4efe2;
