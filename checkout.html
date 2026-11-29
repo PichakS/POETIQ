@@ -43,6 +43,15 @@
     <div class="grid grid--2" style="gap:56px; align-items:flex-start;">
 
       <div>
+        <div class="promo-box" id="promo-box">
+          <p class="promo-box__title">มีโค้ดส่วนลดไหม? ใส่โค้ด <strong>PTQ27</strong> ลด 27% ทุกชิ้น</p>
+          <p class="promo-box__sub">Have a code? Enter <strong>PTQ27</strong> for 27% off everything</p>
+          <div class="promo-box__row">
+            <input type="text" id="promo-input" placeholder="ใส่โค้ดที่นี่ · Enter code" autocomplete="off" aria-label="Discount code">
+            <button type="button" class="btn" id="promo-apply">ใช้โค้ด · Apply</button>
+          </div>
+          <p class="promo-box__msg" id="promo-msg" aria-live="polite"></p>
+        </div>
         <span class="eyebrow" data-c="checkout.orderEyebrow">Your Order</span>
         <div data-order-summary style="margin:18px 0 28px;"></div>
 
@@ -65,6 +74,7 @@
           <input type="hidden" name="form-name" value="poetiq-order">
           <input type="hidden" name="order-details" id="order-details">
           <p class="honeypot"><label>Don't fill this out: <input name="bot-field"></label></p>
+          <input type="hidden" name="discount-code" id="discount-code-applied">
           <div class="field">
             <label for="fullname">Full Name</label>
             <input type="text" id="fullname" name="fullname" required>
@@ -80,6 +90,14 @@
           <div class="field">
             <label for="address">Delivery Address</label>
             <textarea id="address" name="address" required></textarea>
+          </div>
+          <div class="field">
+            <label for="province">Province · จังหวัด</label>
+            <select id="province" name="province" required>
+              <option value="">เลือกจังหวัด · Choose province</option>
+            </select>
+            <p class="eta-note" data-eta>เลือกจังหวัดเพื่อดูวันที่คาดว่าจะได้รับสินค้า</p>
+            <p class="field-note">ราคานี้สำหรับจัดส่งภายในประเทศไทยเท่านั้น · Prices and delivery are for Thailand only.</p>
           </div>
           <div class="field">
             <label for="payment-method">Preferred Payment</label>
@@ -136,10 +154,57 @@
 <script src="/js/content.js"></script>
 <script src="/js/products.js"></script>
 <script src="/js/media.js"></script>
+<script src="/js/promo.js"></script>
 <script src="/js/cart.js"></script>
 <script src="/js/main.js"></script>
 <script src="/js/editor.js"></script>
 <script>
+  // Province list + delivery estimate, and the PTQ27 promo box (logic in js/promo.js).
+  (function () {
+    const sel = document.getElementById("province");
+    poetiqAllProvinces().forEach((p) => {
+      const o = document.createElement("option");
+      o.value = p; o.textContent = p;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", () => poetiqRenderOrderSummary(poetiqGetCart()));
+
+    const input = document.getElementById("promo-input");
+    const msg = document.getElementById("promo-msg");
+    const box = document.getElementById("promo-box");
+    const applied = document.getElementById("discount-code-applied");
+    function showState() {
+      const saved = poetiqGetPromoCode();
+      const ok = poetiqPromoIsValid(saved);
+      box.classList.toggle("is-applied", ok);
+      applied.value = ok ? POETIQ_PROMO.code : "";
+      if (ok) {
+        input.value = POETIQ_PROMO.code;
+        msg.textContent = `ใช้โค้ด ${POETIQ_PROMO.code} แล้ว — ลด ${POETIQ_PROMO.percent}% · Code applied: ${POETIQ_PROMO.percent}% off`;
+      }
+      poetiqRenderOrderSummary(poetiqGetCart());
+    }
+    function apply() {
+      const v = input.value.trim();
+      if (poetiqPromoIsValid(v)) {
+        poetiqSetPromoCode(POETIQ_PROMO.code);
+        box.classList.remove("is-error");
+      } else {
+        poetiqSetPromoCode("");
+        box.classList.add("is-error");
+        box.classList.remove("is-applied");
+        applied.value = "";
+        msg.textContent = v ? "โค้ดไม่ถูกต้อง · Code not valid" : "กรุณาใส่โค้ด · Please enter a code";
+        poetiqRenderOrderSummary(poetiqGetCart());
+        return;
+      }
+      showState();
+    }
+    document.getElementById("promo-apply").addEventListener("click", apply);
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); apply(); } });
+    showState();
+  })();
+
   document.getElementById("checkout-form").addEventListener("submit", (e) => {
     const cart = poetiqGetCart();
     if (cart.length === 0) {
