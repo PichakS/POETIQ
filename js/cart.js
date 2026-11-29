@@ -129,6 +129,19 @@ function poetiqRenderCart() {
   }
 
   if (subtotalEl) subtotalEl.textContent = poetiqFormatBaht(poetiqCartSubtotal(cart));
+  // Promo hint under the bag subtotal: shows the PTQ27 price so the code is hard to miss.
+  document.querySelectorAll(".cart-drawer__footer").forEach((footer) => {
+    let hint = footer.querySelector(".promo-hint");
+    if (!POETIQ_PROMO.active || cart.length === 0) { if (hint) hint.remove(); return; }
+    if (!hint) {
+      hint = document.createElement("p");
+      hint.className = "promo-hint";
+      footer.insertBefore(hint, footer.children[1] || null);
+    }
+    const sub = poetiqCartSubtotal(cart);
+    const after = sub - Math.round(sub * POETIQ_PROMO.percent / 100);
+    hint.innerHTML = `ใส่โค้ด <strong>${POETIQ_PROMO.code}</strong> ตอนชำระเงิน ลด ${POETIQ_PROMO.percent}% เหลือ <strong>${poetiqFormatBaht(after)}</strong>`;
+  });
   if (checkoutLink) {
     if (cart.length === 0) checkoutLink.setAttribute("disabled", "true");
     else checkoutLink.removeAttribute("disabled");
@@ -176,14 +189,38 @@ function poetiqRenderOrderSummary(cart) {
     (l) => `${l.qty} x ${l.name} (${l.size}, ${l.scent}) - ${poetiqFormatBaht(l.price * l.qty)}`
   );
   const subtotal = poetiqCartSubtotal(cart);
+  const discount = poetiqPromoDiscount(subtotal);
+  const total = subtotal - discount;
+  const code = POETIQ_PROMO.code;
+
+  const provinceEl = document.querySelector("#province");
+  const province = provinceEl ? provinceEl.value : "";
+  const eta = province ? poetiqEta(province) : null;
 
   if (summaryEl) {
+    const row = (label, value, extra) =>
+      `<div class="cart-subtotal-row"${extra || ""}><span>${label}</span><strong>${value}</strong></div>`;
     summaryEl.innerHTML =
       lines.map((l) => `<div class="cart-subtotal-row"><span>${l}</span></div>`).join("") +
-      `<div class="cart-subtotal-row" style="margin-top:12px;border-top:1px solid rgba(48,45,43,0.15);padding-top:12px;"><span>Subtotal</span><strong>${poetiqFormatBaht(subtotal)}</strong></div>`;
+      row("Subtotal", poetiqFormatBaht(subtotal),
+        ' style="margin-top:12px;border-top:1px solid rgba(48,45,43,0.15);padding-top:12px;"') +
+      (discount ? row(`ส่วนลด ${code} (−${POETIQ_PROMO.percent}%)`, "−" + poetiqFormatBaht(discount), ' class="cart-subtotal-row promo-discount-row"') : "") +
+      row("ยอดชำระ Total", poetiqFormatBaht(total), ' class="cart-subtotal-row order-total-row"');
   }
   if (hiddenField) {
-    hiddenField.value = lines.join("\n") + `\nSubtotal: ${poetiqFormatBaht(subtotal)}`;
+    hiddenField.value =
+      lines.join("\n") +
+      `\nSubtotal: ${poetiqFormatBaht(subtotal)}` +
+      (discount ? `\nDiscount (${code} -${POETIQ_PROMO.percent}%): -${poetiqFormatBaht(discount)}` : "") +
+      `\nTotal: ${poetiqFormatBaht(total)}` +
+      (province ? `\nProvince: ${province}` : "") +
+      (eta ? `\nETA: ${eta.text}` : "");
+  }
+  const etaEl = document.querySelector("[data-eta]");
+  if (etaEl) {
+    etaEl.innerHTML = eta
+      ? `จัดส่งโดยขนส่งที่พร้อมให้บริการ · คาดว่าจะได้รับภายใน <strong>${eta.text}</strong><br><span class="field-note" style="margin:0">เตรียมสินค้า 1–3 วันทำการ + ระยะเวลาขนส่งจากกรุงเทพฯ</span>`
+      : "เลือกจังหวัดเพื่อดูวันที่คาดว่าจะได้รับสินค้า";
   }
 }
 
